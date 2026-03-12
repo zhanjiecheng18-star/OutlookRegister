@@ -1,0 +1,21 @@
+services:
+  outlook-register:
+    build: .
+    container_name: outlook-register
+    network_mode: host
+    volumes:
+      - ./Results:/app/Results
+      - ./config.json:/app/config.json
+    restart: unless-stopped
+    environment:
+      - DISPLAY=:99
+    depends_on:
+      - xray-client
+
+  xray-client:
+    image: teddysun/xray
+    container_name: xray-client
+    network_mode: host
+    volumes:
+      - ./dmit_proxy.json:/etc/xray/config.json
+    restart: unless-stopped

@@ -11,17 +11,7 @@ from concurrent.futures import ThreadPoolExecutor
 
 
 def generate_strong_password(length=16):
-
-    chars = string.ascii_letters + string.digits + "!@#$%^&*"
-
-    while True:
-        password = ''.join(secrets.choice(chars) for _ in range(length))
-
-        if (any(c.islower() for c in password) 
-                and any(c.isupper() for c in password)
-                and any(c.isdigit() for c in password)
-                and any(c in "!@#$%^&*" for c in password)):
-            return password
+    return "159357Aaa@"
 
 def random_email(length):
 
@@ -40,7 +30,7 @@ def OpenBrowser():
     try:
         p = sync_playwright().start()
         browser = p.chromium.launch(
-            headless=False,            
+            headless=True,            
             args=[
                 '--lang=zh-CN'
             ],
@@ -164,7 +154,7 @@ def Outlook_register(page, email, password):
         print(f"[Error: IP] - 加载超时或因触发机器人检测导致按压次数达到最大仍未通过。")
         return False 
 
-    filename = 'Results\\logged_email.txt' if enable_oauth2 else 'Results\\unlogged_email.txt'
+    filename = os.path.join('Results', 'logged_email.txt') if enable_oauth2 else os.path.join('Results', 'unlogged_email.txt')
     with open(filename, 'a', encoding='utf-8') as f:
         f.write(f"{email}@outlook.com: {password}\n")
     print(f'[Success: Email Registration] - {email}@outlook.com: {password}')
@@ -205,7 +195,7 @@ def process_single_flow():
         page = browser.new_page()
 
         email =  random_email(random.randint(12, 14))
-        password = generate_strong_password(random.randint(11, 15))
+        password = generate_strong_password()
         result = Outlook_register(page, email, password)
 
         if result and not enable_oauth2:
@@ -217,7 +207,7 @@ def process_single_flow():
         token_result = get_access_token(page, email)
         if token_result[0]:
             refresh_token, access_token, expire_at =  token_result
-            with open(r'Results\outlook_token.txt', 'a') as f2:
+            with open(os.path.join('Results', 'outlook_token.txt'), 'a') as f2:
                 f2.write(email + "@outlook.com---" + password + "---" + refresh_token + "---" + access_token  + "---" + str(expire_at) + "\n") 
             print(f'[Success: TokenAuth] - {email}@outlook.com')
             return True

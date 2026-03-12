@@ -1,0 +1,1005 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Outlook 注册管理中心</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --bg-primary: #0a0e1a;
+            --bg-secondary: #111827;
+            --bg-card: rgba(17, 24, 39, 0.7);
+            --bg-card-hover: rgba(31, 41, 55, 0.8);
+            --border: rgba(75, 85, 99, 0.4);
+            --text-primary: #f9fafb;
+            --text-secondary: #9ca3af;
+            --text-muted: #6b7280;
+            --accent: #6366f1;
+            --accent-glow: rgba(99, 102, 241, 0.3);
+            --success: #10b981;
+            --success-glow: rgba(16, 185, 129, 0.3);
+            --danger: #ef4444;
+            --danger-glow: rgba(239, 68, 68, 0.3);
+            --warning: #f59e0b;
+            --gradient-1: linear-gradient(135deg, #6366f1, #8b5cf6, #a78bfa);
+            --gradient-2: linear-gradient(135deg, #0a0e1a 0%, #1a1a3e 50%, #0a0e1a 100%);
+        }
+
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+            background: var(--bg-primary);
+            color: var(--text-primary);
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        /* Animated background */
+        .bg-animation {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 0;
+            overflow: hidden;
+        }
+
+        .bg-animation::before {
+            content: '';
+            position: absolute;
+            width: 600px;
+            height: 600px;
+            background: radial-gradient(circle, rgba(99, 102, 241, 0.08) 0%, transparent 70%);
+            top: -200px;
+            right: -200px;
+            animation: float1 20s ease-in-out infinite;
+        }
+
+        .bg-animation::after {
+            content: '';
+            position: absolute;
+            width: 500px;
+            height: 500px;
+            background: radial-gradient(circle, rgba(139, 92, 246, 0.06) 0%, transparent 70%);
+            bottom: -150px;
+            left: -150px;
+            animation: float2 25s ease-in-out infinite;
+        }
+
+        @keyframes float1 {
+            0%, 100% { transform: translate(0, 0); }
+            50% { transform: translate(-100px, 100px); }
+        }
+
+        @keyframes float2 {
+            0%, 100% { transform: translate(0, 0); }
+            50% { transform: translate(80px, -80px); }
+        }
+
+        .container {
+            position: relative;
+            z-index: 1;
+            max-width: 1280px;
+            margin: 0 auto;
+            padding: 24px;
+        }
+
+        /* Header */
+        .header {
+            text-align: center;
+            margin-bottom: 32px;
+            padding: 32px 0;
+        }
+
+        .header h1 {
+            font-size: 2.2rem;
+            font-weight: 700;
+            background: var(--gradient-1);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            margin-bottom: 8px;
+            letter-spacing: -0.5px;
+        }
+
+        .header p {
+            color: var(--text-secondary);
+            font-size: 0.95rem;
+        }
+
+        /* Stats bar */
+        .stats-bar {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 16px;
+            margin-bottom: 24px;
+        }
+
+        .stat-card {
+            background: var(--bg-card);
+            backdrop-filter: blur(20px);
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            padding: 20px 24px;
+            transition: all 0.3s ease;
+        }
+
+        .stat-card:hover {
+            border-color: var(--accent);
+            box-shadow: 0 0 20px var(--accent-glow);
+            transform: translateY(-2px);
+        }
+
+        .stat-label {
+            font-size: 0.8rem;
+            color: var(--text-muted);
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            margin-bottom: 8px;
+        }
+
+        .stat-value {
+            font-size: 1.8rem;
+            font-weight: 700;
+            color: var(--text-primary);
+        }
+
+        .stat-value.running {
+            color: var(--success);
+            text-shadow: 0 0 10px var(--success-glow);
+        }
+
+        .stat-value.stopped {
+            color: var(--text-muted);
+        }
+
+        /* Control panel */
+        .control-panel {
+            display: flex;
+            gap: 12px;
+            margin-bottom: 24px;
+            flex-wrap: wrap;
+            align-items: center;
+        }
+
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 12px 24px;
+            border: none;
+            border-radius: 12px;
+            font-family: 'Inter', sans-serif;
+            font-size: 0.9rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            letter-spacing: 0.3px;
+        }
+
+        .btn-start {
+            background: linear-gradient(135deg, #10b981, #059669);
+            color: white;
+        }
+
+        .btn-start:hover {
+            box-shadow: 0 0 25px var(--success-glow);
+            transform: translateY(-1px);
+        }
+
+        .btn-stop {
+            background: linear-gradient(135deg, #ef4444, #dc2626);
+            color: white;
+        }
+
+        .btn-stop:hover {
+            box-shadow: 0 0 25px var(--danger-glow);
+            transform: translateY(-1px);
+        }
+
+        .btn-secondary {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            color: var(--text-primary);
+        }
+
+        .btn-secondary:hover {
+            border-color: var(--accent);
+            box-shadow: 0 0 15px var(--accent-glow);
+        }
+
+        .btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+            transform: none !important;
+            box-shadow: none !important;
+        }
+
+        .status-dot {
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            display: inline-block;
+        }
+
+        .status-dot.running {
+            background: var(--success);
+            box-shadow: 0 0 8px var(--success-glow);
+            animation: pulse 2s ease-in-out infinite;
+        }
+
+        .status-dot.stopped {
+            background: var(--text-muted);
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.4; }
+        }
+
+        /* Main grid */
+        .main-grid {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 24px;
+        }
+
+        /* Card */
+        .card {
+            background: var(--bg-card);
+            backdrop-filter: blur(20px);
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            overflow: hidden;
+        }
+
+        .card-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 20px 24px;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .card-title {
+            font-size: 1rem;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .card-title .icon {
+            font-size: 1.2rem;
+        }
+
+        .card-body {
+            padding: 20px 24px;
+        }
+
+        /* Search */
+        .search-box {
+            position: relative;
+        }
+
+        .search-box input {
+            width: 100%;
+            max-width: 300px;
+            padding: 10px 16px 10px 40px;
+            background: rgba(31, 41, 55, 0.6);
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            color: var(--text-primary);
+            font-family: 'Inter', sans-serif;
+            font-size: 0.85rem;
+            outline: none;
+            transition: border-color 0.3s;
+        }
+
+        .search-box input:focus {
+            border-color: var(--accent);
+        }
+
+        .search-box::before {
+            content: '🔍';
+            position: absolute;
+            left: 12px;
+            top: 50%;
+            transform: translateY(-50%);
+            font-size: 0.85rem;
+        }
+
+        /* Table */
+        .table-wrap {
+            overflow-x: auto;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        thead th {
+            text-align: left;
+            padding: 14px 16px;
+            font-size: 0.75rem;
+            font-weight: 600;
+            color: var(--text-muted);
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            border-bottom: 1px solid var(--border);
+        }
+
+        tbody tr {
+            border-bottom: 1px solid rgba(75, 85, 99, 0.2);
+            transition: background 0.2s;
+        }
+
+        tbody tr:hover {
+            background: var(--bg-card-hover);
+        }
+
+        tbody td {
+            padding: 14px 16px;
+            font-size: 0.9rem;
+            color: var(--text-secondary);
+        }
+
+        .email-cell {
+            color: var(--text-primary);
+            font-weight: 500;
+            font-family: 'Courier New', monospace;
+            font-size: 0.85rem;
+        }
+
+        .password-cell {
+            font-family: 'Courier New', monospace;
+            font-size: 0.85rem;
+            color: var(--text-muted);
+        }
+
+        .password-cell .toggle-pw {
+            cursor: pointer;
+            padding: 2px 8px;
+            background: rgba(99, 102, 241, 0.15);
+            border-radius: 4px;
+            border: none;
+            color: var(--accent);
+            font-size: 0.75rem;
+            margin-left: 8px;
+        }
+
+        .source-badge {
+            display: inline-flex;
+            padding: 4px 10px;
+            border-radius: 6px;
+            font-size: 0.7rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .source-badge.unlogged {
+            background: rgba(99, 102, 241, 0.15);
+            color: #818cf8;
+        }
+
+        .source-badge.logged {
+            background: rgba(16, 185, 129, 0.15);
+            color: #34d399;
+        }
+
+        .source-badge.oauth2 {
+            background: rgba(245, 158, 11, 0.15);
+            color: #fbbf24;
+        }
+
+        .copy-btn {
+            background: none;
+            border: 1px solid var(--border);
+            color: var(--text-secondary);
+            padding: 4px 10px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 0.75rem;
+            transition: all 0.2s;
+        }
+
+        .copy-btn:hover {
+            border-color: var(--accent);
+            color: var(--accent);
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 60px 20px;
+            color: var(--text-muted);
+        }
+
+        .empty-state .icon {
+            font-size: 3rem;
+            margin-bottom: 16px;
+            opacity: 0.3;
+        }
+
+        /* Logs */
+        .log-container {
+            background: rgba(0, 0, 0, 0.4);
+            border-radius: 10px;
+            padding: 16px;
+            max-height: 300px;
+            overflow-y: auto;
+            font-family: 'Courier New', monospace;
+            font-size: 0.8rem;
+            line-height: 1.7;
+            color: var(--text-secondary);
+        }
+
+        .log-container::-webkit-scrollbar {
+            width: 6px;
+        }
+
+        .log-container::-webkit-scrollbar-track {
+            background: transparent;
+        }
+
+        .log-container::-webkit-scrollbar-thumb {
+            background: var(--border);
+            border-radius: 3px;
+        }
+
+        .log-line {
+            white-space: pre-wrap;
+            word-break: break-all;
+        }
+
+        .log-line.success {
+            color: var(--success);
+        }
+
+        .log-line.error {
+            color: var(--danger);
+        }
+
+        /* Config */
+        .config-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 16px;
+        }
+
+        .config-field {
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+
+        .config-field label {
+            font-size: 0.8rem;
+            font-weight: 500;
+            color: var(--text-secondary);
+        }
+
+        .config-field input,
+        .config-field select {
+            padding: 10px 14px;
+            background: rgba(31, 41, 55, 0.6);
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            color: var(--text-primary);
+            font-family: 'Inter', sans-serif;
+            font-size: 0.85rem;
+            outline: none;
+            transition: border-color 0.3s;
+        }
+
+        .config-field input:focus {
+            border-color: var(--accent);
+        }
+
+        .config-actions {
+            display: flex;
+            gap: 12px;
+            margin-top: 16px;
+        }
+
+        .btn-save {
+            background: var(--gradient-1);
+            color: white;
+        }
+
+        .btn-save:hover {
+            box-shadow: 0 0 25px var(--accent-glow);
+            transform: translateY(-1px);
+        }
+
+        /* Toast */
+        .toast {
+            position: fixed;
+            bottom: 24px;
+            right: 24px;
+            padding: 14px 24px;
+            border-radius: 12px;
+            font-size: 0.85rem;
+            font-weight: 500;
+            z-index: 1000;
+            transform: translateY(100px);
+            opacity: 0;
+            transition: all 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
+        }
+
+        .toast.show {
+            transform: translateY(0);
+            opacity: 1;
+        }
+
+        .toast.success {
+            background: rgba(16, 185, 129, 0.9);
+            color: white;
+            backdrop-filter: blur(10px);
+        }
+
+        .toast.error {
+            background: rgba(239, 68, 68, 0.9);
+            color: white;
+            backdrop-filter: blur(10px);
+        }
+
+        /* Tabs */
+        .tabs {
+            display: flex;
+            gap: 4px;
+            background: rgba(31, 41, 55, 0.4);
+            border-radius: 10px;
+            padding: 4px;
+            margin-bottom: 20px;
+        }
+
+        .tab {
+            padding: 10px 20px;
+            border-radius: 8px;
+            border: none;
+            background: transparent;
+            color: var(--text-secondary);
+            font-family: 'Inter', sans-serif;
+            font-size: 0.85rem;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .tab.active {
+            background: var(--accent);
+            color: white;
+        }
+
+        .tab:hover:not(.active) {
+            color: var(--text-primary);
+            background: rgba(99, 102, 241, 0.1);
+        }
+
+        .tab-content {
+            display: none;
+        }
+
+        .tab-content.active {
+            display: block;
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .container {
+                padding: 16px;
+            }
+            .header h1 {
+                font-size: 1.6rem;
+            }
+            .stats-bar {
+                grid-template-columns: 1fr 1fr;
+            }
+            .control-panel {
+                flex-direction: column;
+                align-items: stretch;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="bg-animation"></div>
+
+    <div class="container">
+        <header class="header">
+            <h1>📧 Outlook 注册管理中心</h1>
+            <p>自动注册 Outlook 邮箱 · 统一管理 · 实时监控</p>
+        </header>
+
+        <!-- Stats -->
+        <div class="stats-bar">
+            <div class="stat-card">
+                <div class="stat-label">已注册邮箱</div>
+                <div class="stat-value" id="totalEmails">0</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-label">任务状态</div>
+                <div class="stat-value" id="taskStatus">
+                    <span class="status-dot stopped"></span>
+                    <span style="font-size:1rem; margin-left:8px;">已停止</span>
+                </div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-label">并发数</div>
+                <div class="stat-value" id="concurrentFlows">-</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-label">最大注册量</div>
+                <div class="stat-value" id="maxTasks">-</div>
+            </div>
+        </div>
+
+        <!-- Controls -->
+        <div class="control-panel">
+            <button class="btn btn-start" id="btnStart" onclick="startTask()">
+                ▶ 开始注册
+            </button>
+            <button class="btn btn-stop" id="btnStop" onclick="stopTask()" disabled>
+                ⬛ 停止任务
+            </button>
+            <button class="btn btn-secondary" onclick="refreshEmails()">
+                🔄 刷新数据
+            </button>
+            <button class="btn btn-secondary" onclick="clearEmails()" style="margin-left:auto;">
+                🗑️ 清空记录
+            </button>
+        </div>
+
+        <!-- Tabs -->
+        <div class="tabs">
+            <button class="tab active" onclick="switchTab('emails', this)">📋 邮箱列表</button>
+            <button class="tab" onclick="switchTab('logs', this)">📝 运行日志</button>
+            <button class="tab" onclick="switchTab('config', this)">⚙️ 配置管理</button>
+        </div>
+
+        <!-- Email list -->
+        <div class="tab-content active" id="tab-emails">
+            <div class="card">
+                <div class="card-header">
+                    <div class="card-title">
+                        <span class="icon">📧</span>
+                        已注册邮箱
+                    </div>
+                    <div class="search-box">
+                        <input type="text" id="searchInput" placeholder="搜索邮箱..." oninput="filterEmails()">
+                    </div>
+                </div>
+                <div class="card-body" style="padding:0;">
+                    <div class="table-wrap">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>#</th>
+                                    <th>邮箱地址</th>
+                                    <th>密码</th>
+                                    <th>类型</th>
+                                    <th>操作</th>
+                                </tr>
+                            </thead>
+                            <tbody id="emailTable">
+                            </tbody>
+                        </table>
+                    </div>
+                    <div class="empty-state" id="emptyState" style="display:none;">
+                        <div class="icon">📭</div>
+                        <p>暂无注册邮箱</p>
+                        <p style="font-size:0.8rem; margin-top:8px;">点击"开始注册"启动自动注册任务</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Logs -->
+        <div class="tab-content" id="tab-logs">
+            <div class="card">
+                <div class="card-header">
+                    <div class="card-title">
+                        <span class="icon">📝</span>
+                        运行日志
+                    </div>
+                    <button class="btn btn-secondary" onclick="clearLogs()" style="padding:8px 16px; font-size:0.8rem;">清空</button>
+                </div>
+                <div class="card-body">
+                    <div class="log-container" id="logContainer">
+                        <div class="log-line" style="color:var(--text-muted);">等待任务启动...</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Config -->
+        <div class="tab-content" id="tab-config">
+            <div class="card">
+                <div class="card-header">
+                    <div class="card-title">
+                        <span class="icon">⚙️</span>
+                        配置管理
+                    </div>
+                </div>
+                <div class="card-body">
+                    <div class="config-grid">
+                        <div class="config-field">
+                            <label>代理地址 (Proxy)</label>
+                            <input type="text" id="cfgProxy" placeholder="socks5://127.0.0.1:10808">
+                        </div>
+                        <div class="config-field">
+                            <label>并发数 (Concurrent Flows)</label>
+                            <input type="number" id="cfgConcurrent" min="1" max="50" value="5">
+                        </div>
+                        <div class="config-field">
+                            <label>最大注册量 (Max Tasks)</label>
+                            <input type="number" id="cfgMaxTasks" min="1" max="10000" value="50">
+                        </div>
+                        <div class="config-field">
+                            <label>验证码等待 (Bot Protection Wait, 秒)</label>
+                            <input type="number" id="cfgBotWait" min="0" max="60" value="12">
+                        </div>
+                        <div class="config-field">
+                            <label>验证码最大重试 (Max Captcha Retries)</label>
+                            <input type="number" id="cfgCaptchaRetries" min="0" max="20" value="2">
+                        </div>
+                        <div class="config-field">
+                            <label>启用 OAuth2</label>
+                            <select id="cfgOAuth2">
+                                <option value="false">否</option>
+                                <option value="true">是</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="config-actions">
+                        <button class="btn btn-save" onclick="saveConfig()">💾 保存配置</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Toast -->
+    <div class="toast" id="toast"></div>
+
+    <script>
+        let allEmails = [];
+        let logOffset = 0;
+
+        // Tab switching
+        function switchTab(tab, el) {
+            document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
+            document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+            document.getElementById('tab-' + tab).classList.add('active');
+            el.classList.add('active');
+        }
+
+        // Toast notification
+        function showToast(msg, type = 'success') {
+            const toast = document.getElementById('toast');
+            toast.textContent = msg;
+            toast.className = 'toast ' + type + ' show';
+            setTimeout(() => toast.classList.remove('show'), 3000);
+        }
+
+        // Fetch emails
+        async function refreshEmails() {
+            try {
+                const res = await fetch('/api/emails');
+                const data = await res.json();
+                allEmails = data.emails || [];
+                renderEmails(allEmails);
+                document.getElementById('totalEmails').textContent = allEmails.length;
+            } catch (e) {
+                console.error(e);
+            }
+        }
+
+        function renderEmails(emails) {
+            const tbody = document.getElementById('emailTable');
+            const empty = document.getElementById('emptyState');
+
+            if (emails.length === 0) {
+                tbody.innerHTML = '';
+                empty.style.display = 'block';
+                return;
+            }
+
+            empty.style.display = 'none';
+            tbody.innerHTML = emails.map((e, i) => {
+                const sourceClass = e.source.includes('oauth2') ? 'oauth2' :
+                                    e.source.includes('logged') ? 'logged' : 'unlogged';
+                const sourceLabel = e.source.includes('oauth2') ? 'OAuth2' :
+                                    e.source.includes('logged') && !e.source.includes('un') ? 'Logged' : 'Basic';
+                return `<tr>
+                    <td style="color:var(--text-muted)">${i + 1}</td>
+                    <td class="email-cell">${escapeHtml(e.email)}</td>
+                    <td class="password-cell">
+                        <span class="pw-text" data-pw="${escapeHtml(e.password)}">••••••••</span>
+                        <button class="toggle-pw" onclick="togglePw(this)">显示</button>
+                    </td>
+                    <td><span class="source-badge ${sourceClass}">${sourceLabel}</span></td>
+                    <td><button class="copy-btn" onclick="copyText('${escapeHtml(e.email)}:${escapeHtml(e.password)}')">复制</button></td>
+                </tr>`;
+            }).join('');
+        }
+
+        function togglePw(btn) {
+            const span = btn.previousElementSibling;
+            if (span.textContent === '••••••••') {
+                span.textContent = span.dataset.pw;
+                btn.textContent = '隐藏';
+            } else {
+                span.textContent = '••••••••';
+                btn.textContent = '显示';
+            }
+        }
+
+        function filterEmails() {
+            const q = document.getElementById('searchInput').value.toLowerCase();
+            const filtered = allEmails.filter(e => e.email.toLowerCase().includes(q));
+            renderEmails(filtered);
+        }
+
+        function escapeHtml(str) {
+            const div = document.createElement('div');
+            div.textContent = str;
+            return div.innerHTML;
+        }
+
+        function copyText(text) {
+            navigator.clipboard.writeText(text).then(() => showToast('已复制到剪贴板'));
+        }
+
+        // Task control
+        async function startTask() {
+            try {
+                const res = await fetch('/api/start', { method: 'POST' });
+                const data = await res.json();
+                if (res.ok) {
+                    showToast(data.message);
+                    logOffset = 0;
+                } else {
+                    showToast(data.error, 'error');
+                }
+            } catch (e) {
+                showToast('启动失败: ' + e.message, 'error');
+            }
+        }
+
+        async function stopTask() {
+            try {
+                const res = await fetch('/api/stop', { method: 'POST' });
+                const data = await res.json();
+                showToast(data.message);
+            } catch (e) {
+                showToast('停止失败: ' + e.message, 'error');
+            }
+        }
+
+        async function clearEmails() {
+            if (!confirm('确定要清空所有注册邮箱记录吗？')) return;
+            try {
+                const res = await fetch('/api/clear', { method: 'POST' });
+                const data = await res.json();
+                showToast(data.message);
+                refreshEmails();
+            } catch (e) {
+                showToast('清空失败', 'error');
+            }
+        }
+
+        // Status polling
+        async function pollStatus() {
+            try {
+                const res = await fetch('/api/status');
+                const data = await res.json();
+                const statusEl = document.getElementById('taskStatus');
+                const btnStart = document.getElementById('btnStart');
+                const btnStop = document.getElementById('btnStop');
+
+                if (data.status === 'running') {
+                    statusEl.innerHTML = '<span class="status-dot running"></span><span style="font-size:1rem; margin-left:8px; color:var(--success);">运行中</span>';
+                    btnStart.disabled = true;
+                    btnStop.disabled = false;
+                } else {
+                    statusEl.innerHTML = '<span class="status-dot stopped"></span><span style="font-size:1rem; margin-left:8px;">已停止</span>';
+                    btnStart.disabled = false;
+                    btnStop.disabled = true;
+                }
+            } catch (e) {
+                console.error(e);
+            }
+        }
+
+        // Logs polling
+        async function pollLogs() {
+            try {
+                const res = await fetch('/api/logs?since=' + logOffset);
+                const data = await res.json();
+                if (data.logs && data.logs.length > 0) {
+                    const container = document.getElementById('logContainer');
+                    if (logOffset === 0) container.innerHTML = '';
+                    data.logs.forEach(line => {
+                        const div = document.createElement('div');
+                        div.className = 'log-line';
+                        if (line.includes('Success')) div.classList.add('success');
+                        else if (line.includes('Error')) div.classList.add('error');
+                        div.textContent = line;
+                        container.appendChild(div);
+                    });
+                    logOffset = data.total;
+                    container.scrollTop = container.scrollHeight;
+                }
+            } catch (e) {
+                console.error(e);
+            }
+        }
+
+        function clearLogs() {
+            document.getElementById('logContainer').innerHTML = '<div class="log-line" style="color:var(--text-muted);">日志已清空</div>';
+            logOffset = 0;
+        }
+
+        // Config
+        async function loadConfig() {
+            try {
+                const res = await fetch('/api/config');
+                const cfg = await res.json();
+                document.getElementById('cfgProxy').value = cfg.proxy || '';
+                document.getElementById('cfgConcurrent').value = cfg.concurrent_flows || 5;
+                document.getElementById('cfgMaxTasks').value = cfg.max_tasks || 50;
+                document.getElementById('cfgBotWait').value = cfg.Bot_protection_wait || 12;
+                document.getElementById('cfgCaptchaRetries').value = cfg.max_captcha_retries || 2;
+                document.getElementById('cfgOAuth2').value = cfg.enable_oauth2 ? 'true' : 'false';
+
+                document.getElementById('concurrentFlows').textContent = cfg.concurrent_flows || '-';
+                document.getElementById('maxTasks').textContent = cfg.max_tasks || '-';
+            } catch (e) {
+                console.error(e);
+            }
+        }
+
+        async function saveConfig() {
+            try {
+                const res = await fetch('/api/config');
+                const cfg = await res.json();
+
+                cfg.proxy = document.getElementById('cfgProxy').value;
+                cfg.concurrent_flows = parseInt(document.getElementById('cfgConcurrent').value) || 5;
+                cfg.max_tasks = parseInt(document.getElementById('cfgMaxTasks').value) || 50;
+                cfg.Bot_protection_wait = parseInt(document.getElementById('cfgBotWait').value) || 12;
+                cfg.max_captcha_retries = parseInt(document.getElementById('cfgCaptchaRetries').value) || 2;
+                cfg.enable_oauth2 = document.getElementById('cfgOAuth2').value === 'true';
+
+                const saveRes = await fetch('/api/config', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(cfg)
+                });
+                const data = await saveRes.json();
+                showToast(data.message || '保存成功');
+                loadConfig();
+            } catch (e) {
+                showToast('保存失败: ' + e.message, 'error');
+            }
+        }
+
+        // Init
+        refreshEmails();
+        loadConfig();
+        setInterval(pollStatus, 3000);
+        setInterval(refreshEmails, 10000);
+        setInterval(pollLogs, 2000);
+    </script>
+</body>
+</html>

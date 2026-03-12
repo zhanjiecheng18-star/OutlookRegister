@@ -2,22 +2,24 @@ import json
 import base64
 import random
 import string
-import winreg
 import hashlib
 import secrets
 import requests
 from datetime import datetime
 from urllib.parse import quote, parse_qs
 
+import os
+
 def get_proxy():
     try:
-        with winreg.OpenKey(winreg.HKEY_CURRENT_USER, r"Software\Microsoft\Windows\CurrentVersion\Internet Settings") as key:
-            proxy_enable, _ = winreg.QueryValueEx(key, "ProxyEnable")
-            proxy_server, _ = winreg.QueryValueEx(key, "ProxyServer")
-            if proxy_enable and proxy_server:
-                return {"http": f"http://{proxy_server}", "https": f"http://{proxy_server}"}
-    except WindowsError:
-        pass
+        config_path = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'config.json')
+        with open(config_path, 'r', encoding='utf-8') as f:
+            data = json.load(f)
+            proxy_url = data.get('proxy')
+            if proxy_url:
+                return {"http": proxy_url, "https": proxy_url}
+    except Exception as e:
+        print(f"Error reading proxy from config: {e}")
     return {"http": None, "https": None}
 
 def generate_code_verifier(length=128):
@@ -30,17 +32,32 @@ def generate_code_challenge(code_verifier):
 
 def handle_oauth2_form(page,email):
     try:
+        # Check if email is asked
+        if page.locator('[name="loginfmt"]').count() > 0:
+            page.locator('[name="loginfmt"]').fill(f'{email}@outlook.com',timeout=10000)
+            page.locator('#idSIButton9').click(timeout=5000)
+        
+        # Check if password is asked (Microsoft sometimes asks if session isn't fully established)
+        if page.locator('[name="passwd"]').count() > 0:
+            page.wait_for_timeout(1000)
+            page.locator('[name="passwd"]').fill('159357Aaa@', timeout=5000)
+            page.locator('#idSIButton9').click(timeout=5000)
 
-        page.locator('[name="loginfmt"]').fill(f'{email}@outlook.com',timeout=20000)
-        page.locator('#idSIButton9').click(timeout=7000)
-        page.locator('[data-testid="appConsentPrimaryButton"]').click(timeout=20000)
+        # Handle 'Stay signed in' prompt
+        if page.locator('#idBtn_Back').count() > 0:
+            page.locator('#idBtn_Back').click(timeout=5000)
 
-    except:
+        # Handle app consent
+        page.locator('[data-testid="appConsentPrimaryButton"]').click(timeout=15000)
+
+    except Exception as e:
+        print(f"Error handling oauth form: {e}")
         pass
 
 def get_access_token(page, email):
 
-    with open('config.json', 'r', encoding='utf-8') as f:
+    config_path = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'config.json')
+    with open(config_path, 'r', encoding='utf-8') as f:
         data = json.load(f) 
     SCOPES = data['Scopes']
     client_id = data['client_id']

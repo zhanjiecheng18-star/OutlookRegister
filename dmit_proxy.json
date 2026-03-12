@@ -1,0 +1,52 @@
+{
+    "log": {
+        "loglevel": "warning"
+    },
+    "inbounds": [
+        {
+            "port": 10809,
+            "listen": "0.0.0.0",
+            "protocol": "http",
+            "settings": {
+                "auth": "noauth"
+            }
+        }
+    ],
+    "outbounds": [
+        {
+            "protocol": "vless",
+            "settings": {
+                "vnext": [
+                    {
+                        "address": "69.63.212.119",
+                        "port": 46024,
+                        "users": [
+                            {
+                                "id": "d2340342-1c65-4315-9ef8-fec8c0d322cb",
+                                "encryption": "none",
+                                "flow": "xtls-rprx-vision"
+                            }
+                        ]
+                    }
+                ]
+            },
+            "streamSettings": {
+                "network": "tcp",
+                "security": "reality",
+                "realitySettings": {
+                    "show": false,
+                    "fingerprint": "chrome",
+                    "serverName": "developer.ibm.com",
+                    "publicKey": "I-i6Bq9d9soIgk5tYtE2pDzR8HHOIDsYk4m_qPofOmE",
+                    "shortId": "5e3786ce",
+                    "spiderX": ""
+                }
+            },
+            "tag": "proxy"
+        },
+        {
+            "protocol": "freedom",
+            "tag": "direct"
+        }
+    ]
+}
